@@ -12,7 +12,7 @@ interface CallModalProps {
 export default function CallModal({ isOpen, onClose }: CallModalProps) {
   const [state, setState] = useState<ModalState>('idle');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [isShaking, setIsShaking] = useState(false);
   
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -49,32 +49,36 @@ export default function CallModal({ isOpen, onClose }: CallModalProps) {
         })
       });
 
+      const data = await response.json();
+      
       if (response.ok) {
-        return await response.json();
+        return { success: true, ...data };
+      } else {
+        return { success: false, error: data.error || 'Webhook failed' };
       }
-      return null;
     } catch (error) {
       console.error('Webhook failed:', error);
-      return null;
+      return { success: false, error: 'Network error. Check your internet connection.' };
     }
   };
 
   const handleCallMe = async () => {
     if (phoneNumber.length !== 10) {
-      setError(true);
+      setError('Please enter a valid 10-digit number');
       setIsShaking(true);
       setTimeout(() => setIsShaking(false), 500);
       return;
     }
 
-    // Switch to calling state immediately
+    setError(null);
     setState('calling');
     
     const result = await triggerN8NCall(phoneNumber);
     
     if (!result || !result.success) {
       setState('idle');
-      setError(true);
+      setError(result?.error || 'Could not connect to n8n. Check your Webhook URL.');
+      setIsShaking(true);
       return;
     }
 
@@ -172,7 +176,7 @@ export default function CallModal({ isOpen, onClose }: CallModalProps) {
                 </div>
                 
                 {error && (
-                  <p className="text-red-500 text-xs mb-4">Please enter a valid 10-digit number</p>
+                  <p className="text-red-500 text-xs mb-4 px-2 text-center leading-tight">{error}</p>
                 )}
 
                 <button

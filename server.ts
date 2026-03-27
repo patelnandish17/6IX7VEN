@@ -43,7 +43,18 @@ async function startServer() {
       } else {
         const errorText = await response.text();
         console.error("n8n webhook returned error:", errorText);
-        return res.status(response.status).json({ error: "Webhook failed" });
+        
+        let userFriendlyError = "n8n connection failed.";
+        if (response.status === 404) {
+          userFriendlyError = "Webhook not found. Use the PRODUCTION URL and ensure the workflow is ACTIVE.";
+        } else if (response.status === 401 || response.status === 403) {
+          userFriendlyError = "Authentication failed. Check your n8n credentials.";
+        }
+
+        return res.status(response.status).json({ 
+          error: userFriendlyError,
+          details: errorText 
+        });
       }
     } catch (error) {
       console.error("Error calling n8n webhook:", error);
