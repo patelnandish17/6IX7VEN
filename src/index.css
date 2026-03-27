@@ -6,10 +6,10 @@
   --font-display: "Syne", sans-serif;
   
   --color-background: #060608;
-  --color-accent: #C8FF00;
+  --color-accent: #007AFF;
   --color-secondary: #00E5FF;
-  --color-card: #0F0F12;
-  --color-border: #1F1F23;
+  --color-card: rgba(15, 15, 18, 0.4);
+  --color-border: rgba(255, 255, 255, 0.1);
 }
 
 @layer base {
